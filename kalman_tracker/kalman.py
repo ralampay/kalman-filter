@@ -1,7 +1,13 @@
 import numpy as np
 
+from .config import KalmanFilterConfig
+
 class KalmanFilter:
-    def __init__(self, bounding_box):
+    # * config is keyword only argument
+    def __init__(self, bounding_box, *, config: KalmanFilterConfig | None = None):
+        # Kalman hyperparameters
+        self.config = config or KalmanFilterConfig()
+
         # State vector
         # - cx: Center X
         # - cy: Center Y
@@ -21,6 +27,38 @@ class KalmanFilter:
 
         # add velocity to center coordinates and dimensions
         self.F[:4, 4:] = np.eye(4, dtype=np.float64)
+
+        # state covariance matrix
+        # initial velocity estimates are highly uncertain
+        self.P = self._covariance_matrix(
+            self.config.initial_geometry_variance,
+            self.config.initial_velocity_variance,
+        )
+
+        # process noise covariance matrix
+        # assume relatively small changes in velocity
+        self.Q = self._covariance_matrix(
+            self.config.geometry_process_variance,
+            self.config.velocity_process_variance,
+        )
+
+    # utility method to build covariance matrix with assumed
+    # - geometry
+    # - velocity
+    # used for P (state covariance matrix) and Q (noise covariance matrix)
+    @staticmethod
+    def _covariance_matrix(
+        geometry_variance: float,
+        velocity_variance: float,
+    ) -> np.ndarray:
+        diagonal = (
+            [geometry_variance] * 4
+            + [velocity_variance] * 4
+        )
+
+        return np.diag(
+            np.asarray(diagonal, dtype=np.float64)
+        )
 
     # In kalman filter terminology, a measurement represents what our sensor observed
     @staticmethod
@@ -44,6 +82,16 @@ class KalmanFilter:
         )
 
     def predict(self):
+        # Predict the next state
         self.x = self.F @ self.x
 
+        # Predict the uncertainty of the next state
+        self.P = (
+            self.F @ self.P @ self.F.T + self.Q
+        )
+
         return self.x.copy()
+
+
+
+
