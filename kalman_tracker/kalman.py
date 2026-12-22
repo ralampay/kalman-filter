@@ -42,6 +42,17 @@ class KalmanFilter:
             self.config.velocity_process_variance,
         )
 
+        # Measurement matrix
+        # The detector observes geometry but not velocity
+        self.H = np.eye(
+            4, 8, dtype=np.float64
+        )
+
+        # Measurement noise covariance
+        self.R = (
+            np.eye(4, dtype=np.float64) * self.config.measurement_variance
+        )
+
     # utility method to build covariance matrix with assumed
     # - geometry
     # - velocity
@@ -91,6 +102,43 @@ class KalmanFilter:
         )
 
         return self.x.copy()
+
+    def update(self, bounding_box):
+        # Convert the detection into a measurement
+        z = self.measurement(bounding_box)
+
+        # Difference between observed and predicted geometry
+        innovation = z - self.H @ self.x
+
+        # Innovation covariance
+        S = (
+            self.H @ self.P @ self.H.T + self.R
+        )
+
+        # Kalman gain
+        K = np.linalg.solve(
+            S.T,
+            (self.P @ self.H.T).T,
+        ).T
+
+        # Correct the estimated state
+        self.x = self.x + K @ innovation
+
+        # Correct covariance using the Joseph form
+        I = np.eye(8, dtype=np.float64)
+
+        A = I - K @ self.H
+
+        self.P = (
+            A @ self.P @ A.T + K @ self.R @ K.T
+        )
+
+        return self.x.copy()
+
+
+
+
+
 
 
 

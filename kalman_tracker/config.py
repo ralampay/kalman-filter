@@ -9,3 +9,6 @@ class KalmanFilterConfig:
     # Process noise
     geometry_process_variance: float = 1.0
     velocity_process_variance: float = 0.01
+
+    # Measurement noise
+    measurement_variance: float = 1.0
