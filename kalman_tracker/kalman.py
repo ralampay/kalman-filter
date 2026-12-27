@@ -92,6 +92,21 @@ class KalmanFilter:
             dtype=np.float64,
         )
 
+    # convert center based coordinates to edge based coordinates
+    def bounding_box(self) -> tuple[float, float, float, float]:
+        cx, cy, width, height = map(float, self.x[:4, 0])
+
+        width = max(width, 0.0)
+        height = max(height, 0.0)
+
+        x1 = cx - width / 2.0
+        y1 = cy - height / 2.0
+
+        x2 = cx + width / 2.0
+        y2 = cy + height / 2.0
+
+        return x1, y1, x2, y2
+
     def predict(self):
         # Predict the next state
         self.x = self.F @ self.x
