@@ -45,7 +45,7 @@ def associate(
 ) -> tuple[dict[int, int], list[int], list[int]]:
     if not 0.0 < iou_threshold <= 1.0:
         raise ValueError(
-            "iou_threshold must be greater tha  0 and at most 1."
+            "iou_threshold must be greater than 0 and at most 1."
         )
 
     num_tracks = len(tracks)
@@ -59,7 +59,7 @@ def associate(
     # Prioritize the number of eligible matches.
     match_bonus = min(num_tracks, num_detections) + 1
 
-    for track_index, trac in enumerate(tracks):
+    for track_index, track in enumerate(tracks):
         predicted_box = track.bounding_box
 
         for detection_index, detection in enumerate(detections):
