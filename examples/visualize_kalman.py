@@ -148,22 +148,6 @@ def main():
 
             # Draw prediction before correction
             draw_box(
-                image, 
-                predicted_box,
-                BLUE,
-                offset_y=SECTION_HEIGHT,
-            )
-
-            # Draw raw measurement
-            draw_box(
-                image,
-                detection,
-                ORANGE,
-                offset_y=0,
-            )
-
-            # Draw prediction before correction
-            draw_box(
                 image,
                 predicted_box,
                 BLUE,
