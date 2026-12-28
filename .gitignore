@@ -27,3 +27,5 @@ htmlcov/
 # Model weights and checkpoints
 *.pt
 *.pth
+
+results/

@@ -1,0 +1,12 @@
+{
+  "iou_threshold": 0.3,
+  "min_hits": 3,
+  "max_age": 30,
+  "kalman": {
+    "initial_geometry_variance": 10.0,
+    "initial_velocity_variance": 1000.0,
+    "geometry_process_variance": 1.0,
+    "velocity_process_variance": 0.01,
+    "measurement_variance": 1.0
+  }
+}
