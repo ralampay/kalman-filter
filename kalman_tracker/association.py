@@ -45,7 +45,7 @@ def associate(
 ) -> tuple[dict[int, int], list[int], list[int]]:
     if not 0.0 < iou_threshold <= 1.0:
         raise ValueError(
-            "iou_threshold must be greater than 0 and at most 1."
+            "iou_threshold must be greater than 1 and at most 1."
         )
 
     num_tracks = len(tracks)
