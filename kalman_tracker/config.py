@@ -12,3 +12,19 @@ class KalmanFilterConfig:
 
     # Measurement noise
     measurement_variance: float = 1.0
+
+@dataclass(frozen=True)
+class TrackConfig:
+    min_hits: int = 3
+    max_age: int = 30
+
+    def __post_init__(self):
+        if self.min_hits < 1:
+            raise ValueError(
+                "min_hits must be at least 1."
+            )
+
+        if self.max_age < 0:
+            raise ValueError(
+                "max_age must be zero or greater."
+            )
